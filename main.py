@@ -1,4 +1,4 @@
-from random import random
+from random import random, randint
 
 def get_player_map(first_resp):
     if first_resp in 'rR':
@@ -102,6 +102,13 @@ def get_available_moves(board):
     return available_moves
 
 
+def computer_move(board, player, available_moves):
+    rand_idx = randint(0, len(available_moves)-1)
+    space = available_moves[rand_idx]
+    row_num = (space-1) // 3
+    col_num = (space-1) % 3
+    board[row_num][col_num] = player
+
 
 def main():
     # Welcome
@@ -112,6 +119,16 @@ def main():
     if play_resp != 'y':
         print("Until next time!")
         return
+    
+    # how many players?
+    while True:
+        num_players_inp = input("How many players? Enter 1 or 2: ")
+        if num_players_inp in "12" and len(num_players_inp)==1 and num_players_inp.isdigit():
+            num_players = int(num_players_inp)
+            break
+        else:
+            print("Invalid entry")
+
 
     # Who goes first? Set player map
     while True:
@@ -130,15 +147,20 @@ def main():
     while True:
         display_board(board, player_map)
         available_moves = get_available_moves(board)
-        while True:
-            print("Select a space by its number.")
-            selection = input(f"Player {player} ({player_map[player]}), what's your move? ")
-            if len(selection) == 1 and int(selection) in available_moves:
-                break
-            else:
-                print("Invalid entry")
+
+        if num_players == 1 and player == 2:
+            computer_move(board, player, available_moves)
+
+        else:
+            while True:
+                print("Select a space by its number.")
+                selection = input(f"Player {player} ({player_map[player]}), what's your move? ")
+                if len(selection) == 1 and int(selection) in available_moves and selection.isdigit():
+                    break
+                else:
+                    print("Invalid entry")
         
-        make_move(board, player, selection)
+            make_move(board, player, selection)
         end_state = win_or_draw(board)
         if end_state:
             display_board(board, player_map)
